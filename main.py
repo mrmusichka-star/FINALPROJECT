@@ -30,9 +30,9 @@ class IRS_Registration:
         self.delete_user_panel = None
         self.settings_panel = None
         self.bg_label = None
-        self.bg_cache = {}
         self.bg_color = "#0F1115"
         self.font_family = "Arial"
+        self.profile_photo = None
 
         base_dir = os.path.dirname(os.path.abspath(__file__))
         self.images_dir = os.path.join(base_dir, "images")
@@ -249,6 +249,7 @@ class IRS_Registration:
         UI_logic.on_cursor(self.clear_btn, "#4C5773", "#333C52")
 
     def back_to_the_registration_frame(self):
+        self.profile_photo = None
         for child in self.frame.winfo_children():
             if child not in self.whitelist:
                 child.destroy()
@@ -649,6 +650,7 @@ class IRS_Registration:
         if self.profile_panel is not None:
             if self.profile_panel.winfo_exists():
                 self.profile_panel.place(relx=0.5, rely=0.5, anchor="center")
+                self.profile_panel.lift()
                 return
 
         self.profile_panel = tk.Frame(
@@ -679,12 +681,15 @@ class IRS_Registration:
         UI_logic.on_cursor(close_btn, "#262D3D", "#161A22")
 
         if photo is not None:
-            tk.Label(
+            self.profile_photo = photo
+            avatar_label = tk.Label(
                 self.profile_panel,
-                image=photo,
+                image=self.profile_photo,
                 bg="#161A22",
                 bd=0
-            ).pack(pady=(22, 10))
+            )
+            avatar_label.image = self.profile_photo
+            avatar_label.pack(pady=(22, 10))
         else:
             if role == "admin":
                 role_text = "ADMIN"
@@ -774,16 +779,12 @@ class IRS_Registration:
             fg_color = "#FFFFFF"
             img_path = self.user_path
 
-        photo = None
+        self.profile_photo = None
         if os.path.exists(img_path):
             try:
-                photo = tk.PhotoImage(file=img_path)
-                if isAdmin:
-                    self.admin_photo = photo
-                else:
-                    self.user_photo = photo
+                self.profile_photo = tk.PhotoImage(file=img_path)
             except tk.TclError:
-                photo = None
+                self.profile_photo = None
 
         btn_kwargs = {
             "bg": "#161A22",
@@ -791,16 +792,16 @@ class IRS_Registration:
             "relief": "flat",
             "bd": 0,
             "cursor": "hand2",
-            "command": lambda u=self.login_val, r=role, p=photo, t=text, c=fg_color: self.open_profile_panel(
+            "command": lambda u=self.login_val, r=role, t=text, c=fg_color: self.open_profile_panel(
                 role=r,
                 username=u,
-                photo=p,
+                photo=self.profile_photo,
                 text=t,
                 fg_color=c
             )
         }
-        if photo is not None:
-            btn_kwargs["image"] = photo
+        if self.profile_photo is not None:
+            btn_kwargs["image"] = self.profile_photo
         else:
             if isAdmin:
                 btn_kwargs["text"] = "ADMIN"
@@ -810,6 +811,7 @@ class IRS_Registration:
             btn_kwargs["font"] = ("Consolas", 10, "bold")
 
         profilebtn = tk.Button(self.frame, **btn_kwargs)
+        profilebtn.image = self.profile_photo
         profilebtn.place(relx=1.0, rely=0.0, x=-16, y=16, anchor="ne")
         UI_logic.on_cursor(profilebtn, "#3B414D", "#161A22")
 
