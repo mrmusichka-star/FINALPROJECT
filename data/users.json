@@ -1,0 +1,9 @@
+{
+    "admin": {
+        "password": "12123334",
+        "isAdmin": true
+    },
+    "user": {
+        "password": "qwqwqwqwqw"
+    }
+}
