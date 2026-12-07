@@ -731,11 +731,15 @@ class IRS_Registration:
         UI_logic.on_cursor(back_btn, "#4C5773", "#333C52")
 
     def handle_submit(self):
-        self.login_val = self.login_entry.get()
-        self.password_val = self.password_entry.get()
+        self.login_val = self.login_entry.get().strip()
+        self.password_val = self.password_entry.get().strip()
+
+        if not self.login_val:
+            self.status_label.config(text="Введите логин", fg="#F87171")
+            return
 
         if self.mode == "register":
-            confirm_val = self.confirm_entry.get()
+            confirm_val = self.confirm_entry.get().strip()
             if len(self.password_val) < 8:
                 self.status_label.config(text="Пароль должен быть не меньше 8 символов", fg="#F87171")
             else:
@@ -749,6 +753,10 @@ class IRS_Registration:
                     else:
                         self.status_label.config(text=message, fg="#F87171")
         else:
+            if not self.password_val:
+                self.status_label.config(text="Введите пароль", fg="#F87171")
+                return
+
             ok, message, is_admin = UI_logic.login(self.login_val, self.password_val)
             if ok:
                 UI_logic.clear(self.confirm_entry, self.password_entry, self.login_entry)
